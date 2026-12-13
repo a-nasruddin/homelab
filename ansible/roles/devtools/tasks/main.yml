@@ -38,7 +38,8 @@
   become_user: "{{ lab_user }}"
   ansible.builtin.command: "{{ lab_home }}/.local/bin/mise install --yes"
   register: devtools_mise_install
-  changed_when: "'installed' in (devtools_mise_install.stdout + devtools_mise_install.stderr)"
+  # mise prints "<tool>@<version> ✓ installed" only when it actually installs something
+  changed_when: (devtools_mise_install.stdout + devtools_mise_install.stderr) is search('✓ installed')
 
 - name: Install Python CLI tools with pipx
   become: true

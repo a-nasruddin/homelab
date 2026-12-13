@@ -1,7 +1,7 @@
 # make help to list targets
 PLAYBOOK = ansible-playbook ansible/site.yml --ask-become-pass
 
-.PHONY: help deps all check base security tailscale docker devtools ai rdp verify cluster cluster-down lint
+.PHONY: help deps all check base security tailscale docker devtools ai rdp verify idempotency cluster cluster-down lint hooks age-key
 
 help:            ## Show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -37,5 +37,21 @@ cluster:         ## Create the k3d lab cluster
 cluster-down:    ## Delete the k3d lab cluster
 	k3d cluster delete lab
 
-lint:            ## Lint the playbook
-	ansible-lint ansible/
+idempotency:     ## Apply twice; second recap should show changed=0
+	$(PLAYBOOK)
+	$(PLAYBOOK) | tee /tmp/homelab-second-run.log | tail -n 3
+	@grep -q "changed=0" /tmp/homelab-second-run.log && echo "IDEMPOTENT ✔" || echo "NOT idempotent: check the tasks marked 'changed' in /tmp/homelab-second-run.log"
+
+lint:            ## ansible-lint + all pre-commit hooks
+	ansible-lint
+	pre-commit run --all-files
+
+hooks:           ## Install git pre-commit hooks (once per clone)
+	pre-commit install
+
+age-key:         ## Create the SOPS age key (once) and print the public key
+	@mkdir -p $$HOME/.config/sops/age
+	@test -f $$HOME/.config/sops/age/keys.txt && echo "Key already exists." || age-keygen -o $$HOME/.config/sops/age/keys.txt
+	@chmod 600 $$HOME/.config/sops/age/keys.txt
+	@echo "Public key (put this in .sops.yaml):"; age-keygen -y $$HOME/.config/sops/age/keys.txt
+	@echo "BACK UP $$HOME/.config/sops/age/keys.txt offline (password manager). Never commit it."
