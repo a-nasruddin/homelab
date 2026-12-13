@@ -19,8 +19,8 @@ fully defined in code. A fresh OS install becomes a working lab with one command
 ```bash
 # 1. on the mini PC, as your normal user
 sudo apt update && sudo apt install -y git
-git clone https://github.com/<you>/homelab.git ~/code/homelab
-cd ~/code/homelab
+git clone https://github.com/<you>/homelab.git ~/repo/homelab
+cd ~/repo/homelab
 # 2. edit ansible/group_vars/all.yml (lan_cidr, ssh_public_keys, git name/email, healthcheck_url)
 # 3. run
 ./bootstrap.sh

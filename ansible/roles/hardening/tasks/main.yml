@@ -4,7 +4,7 @@
     user: "{{ lab_user }}"
     key: "{{ item }}"
     state: present
-  loop: "{{ ssh_public_keys }}"
+  loop: "{{ [ssh_public_keys] | flatten | select | list }}"   # accepts one key (string) or a list
 
 - name: Check whether any SSH key is authorised (lock-out guard)
   ansible.builtin.stat:

@@ -51,7 +51,7 @@
       Unattended-Upgrade::Automatic-Reboot "{{ unattended_auto_reboot | string | lower }}";
       Unattended-Upgrade::Automatic-Reboot-Time "{{ unattended_reboot_time }}";
 
-- name: Create standard folders
+- name: Create secrets folder (repos live in ~/repo, managed by you, not Ansible)
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: directory
@@ -59,7 +59,6 @@
     group: "{{ lab_user }}"
     mode: "{{ item.mode }}"
   loop:
-    - { path: "{{ lab_home }}/code", mode: "0755" }
     - { path: "{{ lab_home }}/.config/lab", mode: "0700" }   # secrets.env lives here, never in git
 
 - name: Set git identity

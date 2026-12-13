@@ -17,13 +17,6 @@ echo "==> Installing Ansible + Git"
 sudo apt-get update -qq
 sudo apt-get install -y -qq git ansible python3-apt python3-debian
 
-if [[ ! -d "$REPO_DIR/.git" ]]; then
-  echo "==> Cloning $REPO_URL"
-  mkdir -p "$(dirname "$REPO_DIR")"
-  git clone "$REPO_URL" "$REPO_DIR"
-fi
-cd "$REPO_DIR"
-
 echo "==> Installing Ansible collections"
 ansible-galaxy collection install -r ansible/requirements.yml
 

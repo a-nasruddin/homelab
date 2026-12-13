@@ -11,8 +11,8 @@ lab_hostname: minipc
 lab_timezone: Asia/Jakarta
 
 # Optional git identity (leave empty to skip)
-git_user_name: ""
-git_user_email: ""
+git_user_name: "a-nasruddin"
+git_user_email: "anasruddin.anan@gmail.com"
 
 # --- Feature switches ----------------------------------------
 install_tailscale: true
@@ -60,7 +60,8 @@ healthcheck_url: ""
 # --- Security ------------------------------------------------
 lan_cidr: 192.168.1.0/24          # your home LAN range
 # Public keys allowed to SSH in. Paste the content of id_ed25519.pub from your laptop.
-ssh_public_keys: []
+ssh_public_keys: 
+- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLwQuNgfCmpSCiuS53S8VVJl118EjTfKk4Ghtnb0eqZ anasruddin.anan@gmail.com"
 #  - "ssh-ed25519 AAAA... akhmad-laptop"
 # Password SSH is only disabled if at least one key is present in authorized_keys.
 ssh_disable_password_auth: true
