@@ -55,14 +55,17 @@ unattended_auto_reboot: true
 unattended_reboot_time: "03:00"
 
 # healthchecks.io ping URL, e.g. https://hc-ping.com/xxxx (empty = skip)
-healthcheck_url: ""
+healthcheck_url: "https://hc-ping.com/dae1de49-7857-4fbf-8b7a-9194302c9098"
 
 # --- Security ------------------------------------------------
 lan_cidr: 192.168.1.0/24          # your home LAN range
 # Public keys allowed to SSH in. Paste the content of id_ed25519.pub from your laptop.
-ssh_public_keys: 
+# Format: remove the [] and put each key on its own line, indented 2 spaces, starting with "- ":
+#   ssh_public_keys:
+#     - "ssh-ed25519 AAAA... akhmad-laptop"
+ssh_public_keys:
+- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8AVdXBXw1kzH2zrfL9uwHsvS9c9okhbecLtEi65XEQ laptop-5737602"
 - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLwQuNgfCmpSCiuS53S8VVJl118EjTfKk4Ghtnb0eqZ anasruddin.anan@gmail.com"
-#  - "ssh-ed25519 AAAA... akhmad-laptop"
 # Password SSH is only disabled if at least one key is present in authorized_keys.
 ssh_disable_password_auth: true
 
