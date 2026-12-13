@@ -1,0 +1,28 @@
+---
+# Rebuild the mini PC homelab from a fresh Ubuntu Desktop 26.04 install.
+# Run from the repo root:  ansible-playbook ansible/site.yml --ask-become-pass
+# Re-running is safe (idempotent). Use --tags to run one role, --check --diff for a dry run.
+- name: Configure minipc homelab
+  hosts: lab
+  become: true
+  roles:
+    - role: base
+      tags: [base]
+    - role: hardening
+      tags: [hardening]
+    - role: tailscale
+      tags: [tailscale]
+      when: install_tailscale
+    - role: docker
+      tags: [docker]
+      when: install_docker
+    - role: devtools
+      tags: [devtools]
+    - role: ai
+      tags: [ai]
+      when: install_ollama
+    - role: remote_desktop
+      tags: [remote_desktop]
+      when: install_remote_desktop
+    - role: verify
+      tags: [verify, always]

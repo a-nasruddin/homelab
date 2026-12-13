@@ -1,0 +1,54 @@
+---
+- name: Add SSH public keys from group_vars
+  ansible.posix.authorized_key:
+    user: "{{ lab_user }}"
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh_public_keys }}"
+
+- name: Check whether any SSH key is authorised (lock-out guard)
+  ansible.builtin.stat:
+    path: "{{ lab_home }}/.ssh/authorized_keys"
+  register: hardening_authorized_keys
+
+- name: Harden sshd (keys only, no root) - only when a key exists
+  ansible.builtin.template:
+    src: 10-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  when:
+    - ssh_disable_password_auth
+    - hardening_authorized_keys.stat.exists
+    - hardening_authorized_keys.stat.size > 0
+  notify: Restart ssh
+
+- name: Warn if password SSH is still enabled
+  ansible.builtin.debug:
+    msg: >-
+      No SSH key found in {{ lab_home }}/.ssh/authorized_keys, so password login is still ON.
+      Add your laptop key to ssh_public_keys, then re-run --tags hardening.
+  when: not (hardening_authorized_keys.stat.exists and hardening_authorized_keys.stat.size > 0)
+
+# Rules first, then enable, so an SSH session is never cut off.
+- name: Firewall - allow SSH from home LAN
+  community.general.ufw:
+    rule: allow
+    src: "{{ lan_cidr }}"
+    port: "22"
+    proto: tcp
+
+- name: Firewall - allow everything arriving over Tailscale
+  community.general.ufw:
+    rule: allow
+    direction: in
+    interface: tailscale0
+
+- name: Firewall - default deny incoming, allow outgoing, enable
+  community.general.ufw:
+    state: enabled
+    default: "{{ item.policy }}"
+    direction: "{{ item.direction }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }

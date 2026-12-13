@@ -1,0 +1,67 @@
+---
+# Everything here installs into the user's home, so it runs as lab_user.
+- name: Install mise (tool version manager)
+  become: true
+  become_user: "{{ lab_user }}"
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://mise.run | sh
+    executable: /bin/bash
+    creates: "{{ lab_home }}/.local/bin/mise"
+
+- name: Activate mise in bash
+  ansible.builtin.lineinfile:
+    path: "{{ lab_home }}/.bashrc"
+    line: 'eval "$(~/.local/bin/mise activate bash)"'
+    create: true
+    owner: "{{ lab_user }}"
+    group: "{{ lab_user }}"
+    mode: "0644"
+
+- name: Create mise config folder
+  ansible.builtin.file:
+    path: "{{ lab_home }}/.config/mise"
+    state: directory
+    owner: "{{ lab_user }}"
+    group: "{{ lab_user }}"
+    mode: "0755"
+
+- name: Write global tool list (edit mise_tools in group_vars)
+  ansible.builtin.template:
+    src: mise-config.toml.j2
+    dest: "{{ lab_home }}/.config/mise/config.toml"
+    owner: "{{ lab_user }}"
+    group: "{{ lab_user }}"
+    mode: "0644"
+
+- name: Install / update tools with mise
+  become: true
+  become_user: "{{ lab_user }}"
+  ansible.builtin.command: "{{ lab_home }}/.local/bin/mise install --yes"
+  register: devtools_mise_install
+  changed_when: "'installed' in (devtools_mise_install.stdout + devtools_mise_install.stderr)"
+
+- name: Install Python CLI tools with pipx
+  become: true
+  become_user: "{{ lab_user }}"
+  community.general.pipx:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ pipx_tools }}"
+
+- name: Install Claude Code (native installer)
+  become: true
+  become_user: "{{ lab_user }}"
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+    executable: /bin/bash
+    creates: "{{ lab_home }}/.local/bin/claude"
+  when: install_claude_code
+
+- name: Make sure ~/.local/bin is on PATH
+  ansible.builtin.lineinfile:
+    path: "{{ lab_home }}/.bashrc"
+    line: 'export PATH="$HOME/.local/bin:$PATH"'
+    insertbefore: '^eval "\$\(~/.local/bin/mise activate bash\)"'
+    owner: "{{ lab_user }}"
+    group: "{{ lab_user }}"
+    mode: "0644"

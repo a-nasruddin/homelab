@@ -1,0 +1,23 @@
+---
+- name: Collect versions
+  become: true
+  become_user: "{{ lab_user }}"
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+      for c in "docker --version" "docker compose version" "tailscale version" \
+               "kubectl version --client" "helm version --short" "k3d version" "kind version" \
+               "terraform version" "trivy --version" "gh --version" "argocd version --client --short" \
+               "uv --version" "python --version" "node --version" "go version" \
+               "claude --version" "ollama --version" "pre-commit --version" "checkov --version"; do
+        out=$($c 2>/dev/null | head -1) && echo "OK   $c -> $out" || echo "MISS $c"
+      done
+    executable: /bin/bash
+  register: verify_versions
+  changed_when: false
+  failed_when: false
+
+- name: Show versions
+  ansible.builtin.debug:
+    var: verify_versions.stdout_lines

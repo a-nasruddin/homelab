@@ -1,0 +1,5 @@
+# Managed by Ansible (homelab/devtools). Edit mise_tools in group_vars/all.yml instead.
+[tools]
+{% for name, version in mise_tools.items() %}
+{{ name }} = "{{ version }}"
+{% endfor %}

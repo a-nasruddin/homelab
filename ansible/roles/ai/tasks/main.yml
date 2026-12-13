@@ -1,0 +1,23 @@
+---
+- name: Install Ollama (official script; listens on 127.0.0.1 only)
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://ollama.com/install.sh | sh
+    executable: /bin/bash
+    creates: /usr/local/bin/ollama
+
+- name: Enable Ollama service
+  ansible.builtin.systemd_service:
+    name: ollama
+    enabled: true
+    state: started
+
+- name: List installed models
+  ansible.builtin.command: ollama list
+  register: ai_ollama_list
+  changed_when: false
+
+- name: Pull models that are missing
+  ansible.builtin.command: "ollama pull {{ item }}"
+  loop: "{{ ollama_models }}"
+  when: item not in ai_ollama_list.stdout
+  changed_when: true

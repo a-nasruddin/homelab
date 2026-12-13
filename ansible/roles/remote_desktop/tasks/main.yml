@@ -1,0 +1,26 @@
+---
+- name: Install GNOME Remote Desktop (RDP server)
+  ansible.builtin.apt:
+    name: gnome-remote-desktop
+    state: present
+
+- name: Firewall - RDP only over Tailscale
+  community.general.ufw:
+    rule: allow
+    direction: in
+    interface: tailscale0
+    port: "3389"
+    proto: tcp
+
+- name: Check whether Remote Login is configured
+  ansible.builtin.command: grdctl --system status
+  register: remote_desktop_grd_status
+  changed_when: false
+  failed_when: false
+
+- name: Remind to set RDP credentials (kept manual on purpose - it is a password)
+  ansible.builtin.debug:
+    msg: >-
+      Set RDP credentials once: Settings > System > Remote Desktop > Remote Login > Unlock >
+      Remote Login ON > Login Details (use a password different from your Linux login).
+  when: remote_desktop_grd_status.rc != 0 or 'enabled' not in (remote_desktop_grd_status.stdout | lower)
