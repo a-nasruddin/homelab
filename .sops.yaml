@@ -5,4 +5,4 @@
 creation_rules:
   - path_regex: gitops/.*\.enc\.yaml$
     encrypted_regex: ^(data|stringData)$     # only secret values are encrypted; keys/metadata stay readable
-    age: age1REPLACE_WITH_YOUR_PUBLIC_KEY
+    age: age1xtfv0fu93jd96yy2qtcnv634tzygdrgn5ufq8w5pyhxw7p40fgkqt4cvph
