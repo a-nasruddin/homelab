@@ -64,8 +64,8 @@ lan_cidr: 192.168.1.0/24          # your home LAN range
 #   ssh_public_keys:
 #     - "ssh-ed25519 AAAA... akhmad-laptop"
 ssh_public_keys:
-- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8AVdXBXw1kzH2zrfL9uwHsvS9c9okhbecLtEi65XEQ laptop-5737602"
-- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLwQuNgfCmpSCiuS53S8VVJl118EjTfKk4Ghtnb0eqZ anasruddin.anan@gmail.com"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8AVdXBXw1kzH2zrfL9uwHsvS9c9okhbecLtEi65XEQ laptop-5737602"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINLwQuNgfCmpSCiuS53S8VVJl118EjTfKk4Ghtnb0eqZ anasruddin.anan@gmail.com"
 # Password SSH is only disabled if at least one key is present in authorized_keys.
 ssh_disable_password_auth: true
 

@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # gitleaks scans the full history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install ansible-core ansible-lint pre-commit
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+
+      - name: Pre-commit hooks (gitleaks, yamllint, file hygiene)
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: Playbook syntax check
+        run: ansible-playbook ansible/site.yml --syntax-check
+
+      - name: ansible-lint (production profile)
+        run: ansible-lint

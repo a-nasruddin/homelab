@@ -1,6 +1,6 @@
 # homelab
 
-[![ci](https://github.com/<you>/homelab/actions/workflows/ci.yml/badge.svg)](https://github.com/<you>/homelab/actions/workflows/ci.yml)
+[![ci](https://github.com/a-nasruddin/homelab/actions/workflows/ci.yml/badge.svg)](https://github.com/a-nasruddin/homelab/actions/workflows/ci.yml)
 
 My AI + DevOps + cloud lab on a mini PC, **fully defined in code**. A fresh Ubuntu install becomes a
 working lab with one command, and every change goes through Git.
@@ -55,7 +55,7 @@ flowchart LR
 
 ```bash
 sudo apt update && sudo apt install -y git
-git clone https://github.com/<you>/homelab.git ~/repo/homelab
+git clone https://github.com/a-nasruddin/homelab.git ~/repo/homelab
 cd ~/repo/homelab
 # edit ansible/group_vars/all.yml (lan_cidr, ssh_public_keys, git name/email, healthcheck_url)
 ./bootstrap.sh

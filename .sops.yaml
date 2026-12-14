@@ -1,0 +1,8 @@
+# SOPS config: which files get encrypted and with which key.
+# 1. Create your age key ONCE (on the mini PC):  make age-key
+# 2. Replace the age1... value below with the PUBLIC key it prints (safe to commit).
+# 3. Encrypt:  sops -e -i gitops/<app>/secret.enc.yaml    Decrypt to view:  sops -d gitops/<app>/secret.enc.yaml
+creation_rules:
+  - path_regex: gitops/.*\.enc\.yaml$
+    encrypted_regex: ^(data|stringData)$     # only secret values are encrypted; keys/metadata stay readable
+    age: age1REPLACE_WITH_YOUR_PUBLIC_KEY
