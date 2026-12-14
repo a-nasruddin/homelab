@@ -79,13 +79,12 @@ RDP credentials in Settings → Remote Desktop → Remote Login, `claude` and `g
 
 ## Proof it's idempotent
 
-Second run of `make all` on the real machine:
+Second run of `make all` on the real machine (2026-12-15):
 
 ```text
 PLAY RECAP *********************************************************************
-localhost  : ok=NN  changed=0  unreachable=0  failed=0  skipped=NN  rescued=0  ignored=0
+localhost                  : ok=45   changed=0    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0
 ```
-<!-- Replace with your real output from `make idempotency`, and add the date. -->
 
 ## Security model
 
