@@ -1,0 +1,11 @@
+---
+# Read-only check of installed tool versions. Needs no sudo password.
+# Run from the repo root:  ansible-playbook ansible/verify.yml   (or: make verify)
+- name: Verify minipc homelab tools
+  hosts: lab
+  become: false
+  gather_facts: false
+  vars:
+    verify_become: false
+  roles:
+    - role: verify

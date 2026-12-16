@@ -1,6 +1,7 @@
 ---
 - name: Collect versions
-  become: true
+  # site.yml runs as root, so switch to the lab user there; verify.yml already runs as that user (no sudo)
+  become: "{{ verify_become | default(true) }}"
   become_user: "{{ lab_user }}"
   ansible.builtin.shell:
     cmd: |

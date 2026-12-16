@@ -29,8 +29,8 @@ ai:              ## Ollama + models
 	$(PLAYBOOK) --tags ai
 rdp:             ## GNOME Remote Desktop package + firewall
 	$(PLAYBOOK) --tags remote_desktop
-verify:          ## Print versions of everything
-	ansible-playbook ansible/site.yml --tags verify
+verify:          ## Print versions of everything (no sudo needed)
+	ansible-playbook ansible/verify.yml
 
 cluster:         ## Create the k3d lab cluster
 	k3d cluster create --config cluster/k3d-lab.yaml
