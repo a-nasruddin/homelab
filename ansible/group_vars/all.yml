@@ -54,8 +54,9 @@ zram_size: "ram / 2"
 unattended_auto_reboot: true
 unattended_reboot_time: "03:00"
 
-# healthchecks.io ping URL, e.g. https://hc-ping.com/xxxx (empty = skip)
-healthcheck_url: "https://hc-ping.com/dae1de49-7857-4fbf-8b7a-9194302c9098"
+# healthchecks.io ping URL. It's a secret-ish value, so it is NOT stored in git:
+# put it in ~/.config/lab/healthcheck_url (chmod 600). File missing or empty = heartbeat off.
+healthcheck_url: "{{ lookup('ansible.builtin.file', lab_home + '/.config/lab/healthcheck_url', errors='ignore') | default('', true) | trim }}"
 
 # --- Security ------------------------------------------------
 lan_cidr: 192.168.1.0/24          # your home LAN range

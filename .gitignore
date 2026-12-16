@@ -1,0 +1,16 @@
+# Secrets and credentials: never commit
+*.env
+.env*
+secrets/
+*.agekey
+keys.txt
+*.pem
+*.key
+kubeconfig*
+# Terraform state can contain secrets
+*.tfstate*
+.terraform/
+# Tool caches
+.ansible/
+*.retry
+__pycache__/

@@ -1,7 +1,7 @@
 # make help to list targets
 PLAYBOOK = ansible-playbook ansible/site.yml --ask-become-pass
 
-.PHONY: help deps all check base security tailscale docker devtools ai rdp verify idempotency cluster cluster-down lint hooks age-key
+.PHONY: help deps all check base security tailscale docker devtools ai rdp verify idempotency cluster cluster-down lint lint-deps hooks age-key
 
 help:            ## Show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -42,7 +42,12 @@ idempotency:     ## Apply twice; second recap should show changed=0
 	$(PLAYBOOK) | tee /tmp/homelab-second-run.log | tail -n 3
 	@grep -q "changed=0" /tmp/homelab-second-run.log && echo "IDEMPOTENT ✔" || echo "NOT idempotent: check the tasks marked 'changed' in /tmp/homelab-second-run.log"
 
-lint:            ## ansible-lint + all pre-commit hooks
+lint-deps:       ## Collections for the pipx ansible-lint (it can't see the apt ones)
+	@test -d $$HOME/.ansible/collections/ansible_collections/community/general \
+	  && test -d $$HOME/.ansible/collections/ansible_collections/ansible/posix \
+	  || ansible-galaxy collection install -r ansible/requirements.yml -p $$HOME/.ansible/collections --force
+
+lint: lint-deps  ## ansible-lint + all pre-commit hooks
 	ansible-lint
 	pre-commit run --all-files
 
