@@ -1,0 +1,14 @@
+# Smoke test for Chaos Mesh: kill one podinfo pod. Kubernetes should replace it within seconds.
+# Run with `make chaos-test` (applies, waits, checks, deletes). Not synced by ArgoCD on purpose.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: pod-kill-podinfo
+  namespace: demo
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    namespaces: [demo]
+    labelSelectors:
+      app.kubernetes.io/name: podinfo

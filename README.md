@@ -34,6 +34,8 @@ flowchart LR
 | `ansible/` | Host configuration: one role per concern, feature switches in `group_vars/all.yml` |
 | `cluster/` | k3d cluster definition |
 | `gitops/` | Everything ArgoCD syncs into the cluster |
+| `chaos-experiments/` | Chaos Mesh experiments, applied on purpose (never synced) |
+| `scripts/` | `lab-verify.sh`: end-to-end PASS/FAIL checks |
 | `docs/adr/` | Architecture decisions and why |
 | `docs/runbooks/` | How to diagnose and fix each failure scenario |
 | `docs/incidents/` | Postmortems from weekly break-fix labs |
@@ -76,6 +78,21 @@ RDP credentials in Settings → Remote Desktop → Remote Login, `claude` and `g
 | `make lint` | ansible-lint + all pre-commit hooks |
 | `make hooks` | Install the git pre-commit hooks (once per clone) |
 | `make cluster` / `make cluster-down` | Create / delete the k3d cluster |
+| `make lab-up` | Cluster + ArgoCD + secrets + all apps (safe to re-run) |
+| `make lab-status` / `make lab-verify` | App sync/health, then end-to-end PASS/FAIL checks |
+| `make chaos-test` | Kill a podinfo pod with Chaos Mesh and check it's replaced |
+
+## The platform (k3d + GitOps)
+
+Everything in the cluster is declared in [`gitops/`](gitops/) and synced by ArgoCD (app-of-apps, [ADR 0004](docs/adr/0004-gitops-bootstrap-and-secrets.md)).
+
+| App | Chart | What it does | URL (via SSH tunnel to port 8080) |
+|---|---|---|---|
+| ArgoCD | argo-cd 10.20.12 | GitOps controller | http://argocd.localhost:8080 |
+| monitoring | kube-prometheus-stack 96.3.0 | Prometheus (3d retention), Alertmanager, Grafana | http://grafana.localhost:8080 |
+| loki + alloy | loki 7.7.0, alloy 1.17.0 | Logs from every pod, queryable in Grafana | (in Grafana → Explore → Loki) |
+| chaos-mesh | chaos-mesh 2.8.10 | Failure injection for break-fix labs | port-forward 2333 |
+| podinfo | podinfo 7.0.0 | Demo service with metrics and "break me" endpoints | http://podinfo.localhost:8080 |
 
 ## Proof it's idempotent
 
@@ -100,3 +117,4 @@ localhost                  : ok=45   changed=0    unreachable=0    failed=0    s
 - [0001: Ansible for host configuration](docs/adr/0001-ansible-for-host-config.md)
 - [0002: Tailscale instead of port forwarding](docs/adr/0002-tailscale-not-port-forwarding.md)
 - [0003: GNOME RDP instead of RustDesk](docs/adr/0003-gnome-rdp-over-rustdesk.md)
+- [0004: GitOps bootstrap and lab secrets](docs/adr/0004-gitops-bootstrap-and-secrets.md)

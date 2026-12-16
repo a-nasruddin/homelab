@@ -1,0 +1,39 @@
+# Chaos Mesh: failure injection for the Sunday break-fix labs and incident-copilot evals.
+# Experiments live in chaos-experiments/ and are applied by hand (make chaos-test), never synced.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-mesh
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://charts.chaos-mesh.org
+    chart: chaos-mesh
+    targetRevision: 2.8.10
+    helm:
+      valuesObject:
+        controllerManager:
+          replicaCount: 1              # default is 3 (HA); one is enough in a lab
+        chaosDaemon:
+          runtime: containerd          # k3s uses its own containerd, not Docker
+          socketPath: /run/k3s/containerd/containerd.sock
+        dashboard:
+          securityMode: false          # no RBAC token prompt; reachable only via port-forward (no ingress)
+        dnsServer:
+          create: false                # DNS chaos not needed yet; saves a pod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chaos-mesh
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true           # large CRDs
+    retry:
+      limit: 5
+      backoff: { duration: 30s, factor: 2, maxDuration: 5m }

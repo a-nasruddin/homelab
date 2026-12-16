@@ -1,0 +1,19 @@
+# ArgoCD itself is installed by Helm from the Makefile (`make argocd`), not by ArgoCD.
+# Everything else is synced by ArgoCD from gitops/apps/ (app-of-apps). See docs/adr/0004.
+global:
+  domain: argocd.localhost        # browse http://argocd.localhost:8080 (via SSH tunnel from the laptop)
+
+configs:
+  params:
+    server.insecure: true         # TLS is not needed on localhost/tailnet; Traefik serves plain HTTP
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik     # k3s ships Traefik as the ingress controller
+
+dex:
+  enabled: false                  # single user (admin); no SSO needed in the lab
+
+notifications:
+  enabled: false                  # saves ~50 MB RAM; alerts go through Alertmanager instead

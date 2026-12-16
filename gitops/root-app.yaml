@@ -1,0 +1,22 @@
+# App-of-apps: ArgoCD watches gitops/apps/ and creates one Application per file there.
+# Applied once by `make gitops`. After that, add/remove apps by committing files in gitops/apps/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/a-nasruddin/homelab.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

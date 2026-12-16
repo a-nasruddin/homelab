@@ -1,16 +1,23 @@
 # gitops/
 
-Everything in this folder is synced to the k3d `lab` cluster by ArgoCD (Phase 6).
-Rule: **no manual `kubectl apply`**. Change a file here, commit, push, and ArgoCD applies it.
+Everything in the k3d `lab` cluster comes from this folder. **No manual `kubectl apply`**: change a file,
+commit, push, and ArgoCD applies it within ~3 minutes (or click *Refresh* in the ArgoCD UI).
 
-Planned layout:
 ```
 gitops/
-├── root-app.yaml        # app-of-apps: points ArgoCD at the folders below
-├── monitoring/          # kube-prometheus-stack
-├── logging/             # Loki + Alloy
-├── otel/                # OpenTelemetry Collector + Tempo
-├── chaos-mesh/          # failure injection
-└── demo-apps/           # services to break on Sundays
+├── bootstrap/argocd-values.yaml   # ArgoCD itself, installed by Helm (`make argocd`)
+├── root-app.yaml                  # app-of-apps, applied once (`make gitops`)
+└── apps/                          # one ArgoCD Application per file
+    ├── monitoring.yaml            # kube-prometheus-stack 96.3.0 (Prometheus, Alertmanager, Grafana)
+    ├── logging-loki.yaml          # Loki 7.7.0, single binary, filesystem, 3-day retention
+    ├── logging-alloy.yaml         # Alloy 1.17.0, ships pod logs to Loki
+    ├── chaos-mesh.yaml            # Chaos Mesh 2.8.10
+    └── demo-podinfo.yaml          # podinfo 7.0.0, the service we break
 ```
-Secrets go in files named `*.enc.yaml`, encrypted with SOPS (see `.sops.yaml`).
+
+Upgrading a chart = change `targetRevision` in one file, open a PR, CI passes, merge, ArgoCD syncs.
+
+Secrets: the Grafana admin password is created by `make secrets` from `~/.config/lab/` and never stored here.
+Later secrets go in `*.enc.yaml` files encrypted with SOPS (see `.sops.yaml`, ADR 0004).
+
+Chaos experiments are NOT here (they'd re-run on every sync): see `chaos-experiments/`.
