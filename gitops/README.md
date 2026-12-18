@@ -11,6 +11,7 @@ gitops/
     ├── monitoring.yaml            # kube-prometheus-stack 96.3.0 (Prometheus, Alertmanager, Grafana)
     ├── logging-loki.yaml          # Loki 7.7.0, single binary, filesystem, 3-day retention
     ├── logging-alloy.yaml         # Alloy 1.17.0, ships pod logs to Loki
+    ├── cert-manager.yaml          # cert-manager v1.22.0, certs for the Chaos Mesh webhooks (ADR 0005)
     ├── chaos-mesh.yaml            # Chaos Mesh 2.8.10
     └── demo-podinfo.yaml          # podinfo 7.0.0, the service we break
 ```

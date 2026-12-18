@@ -15,7 +15,7 @@ check_apps() {
   echo "== ArgoCD applications"
   local apps; apps=$(kubectl -n argocd get applications -o jsonpath='{range .items[*]}{.metadata.name}={.status.sync.status}/{.status.health.status}{"\n"}{end}' 2>/dev/null)
   [ -z "$apps" ] && { bad "no ArgoCD applications found (did you run 'make gitops'?)"; return; }
-  for want in root monitoring loki alloy chaos-mesh podinfo; do
+  for want in root cert-manager monitoring loki alloy chaos-mesh podinfo; do
     local line; line=$(grep "^${want}=" <<<"$apps")
     if [ "${line#*=}" = "Synced/Healthy" ]; then ok "app ${want} Synced/Healthy"; else bad "app ${want}: ${line#*=}"; fi
   done

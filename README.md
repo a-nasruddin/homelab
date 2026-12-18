@@ -92,6 +92,7 @@ Everything in the cluster is declared in [`gitops/`](gitops/) and synced by Argo
 | monitoring | kube-prometheus-stack 96.3.0 | Prometheus (3d retention), Alertmanager, Grafana | http://grafana.localhost:8080 |
 | loki + alloy | loki 7.7.0, alloy 1.17.0 | Logs from every pod, queryable in Grafana | (in Grafana → Explore → Loki) |
 | chaos-mesh | chaos-mesh 2.8.10 | Failure injection for break-fix labs | port-forward 2333 |
+| cert-manager | cert-manager v1.22.0 | Issues the Chaos Mesh webhook certificates ([ADR 0005](docs/adr/0005-cert-manager-for-webhook-certs.md)) | (none) |
 | podinfo | podinfo 7.0.0 | Demo service with metrics and "break me" endpoints | http://podinfo.localhost:8080 |
 
 ## Proof it's idempotent
@@ -118,3 +119,4 @@ localhost                  : ok=45   changed=0    unreachable=0    failed=0    s
 - [0002: Tailscale instead of port forwarding](docs/adr/0002-tailscale-not-port-forwarding.md)
 - [0003: GNOME RDP instead of RustDesk](docs/adr/0003-gnome-rdp-over-rustdesk.md)
 - [0004: GitOps bootstrap and lab secrets](docs/adr/0004-gitops-bootstrap-and-secrets.md)
+- [0005: cert-manager issues the Chaos Mesh certificates](docs/adr/0005-cert-manager-for-webhook-certs.md)

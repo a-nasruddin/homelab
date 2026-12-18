@@ -1,0 +1,44 @@
+# cert-manager: issues the Chaos Mesh webhook and daemon certificates (ADR 0005).
+# Without it, the Chaos Mesh chart makes random certs on every render, and ArgoCD can apply a
+# webhook CA and a cert secret from different renders ("x509: certificate signed by unknown authority").
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # before chaos-mesh, which needs the Certificate/Issuer CRDs
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.22.0
+    helm:
+      valuesObject:
+        crds:
+          enabled: true                  # install the CRDs with the chart
+          keep: true                     # keep them if the app is deleted (protects existing certs)
+        resources:
+          requests: { cpu: 10m, memory: 32Mi }
+        webhook:
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+        cainjector:
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff: { duration: 30s, factor: 2, maxDuration: 5m }

@@ -24,6 +24,9 @@ spec:
           securityMode: false          # no RBAC token prompt; reachable only via port-forward (no ingress)
         dnsServer:
           create: false                # DNS chaos not needed yet; saves a pod
+        webhook:
+          certManager:
+            enabled: true              # stable certs from cert-manager, not random per render (ADR 0005)
   destination:
     server: https://kubernetes.default.svc
     namespace: chaos-mesh
@@ -34,6 +37,7 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true           # large CRDs
+      - SkipDryRunOnMissingResource=true   # Certificate/Issuer CRDs may still be coming from cert-manager
     retry:
       limit: 5
       backoff: { duration: 30s, factor: 2, maxDuration: 5m }
