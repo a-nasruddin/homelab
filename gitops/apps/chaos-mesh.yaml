@@ -17,6 +17,9 @@ spec:
       valuesObject:
         controllerManager:
           replicaCount: 1              # default is 3 (HA); one is enough in a lab
+          # mTLS to chaosd (chaos agents on physical machines) isn't used here. Turning it off also stops the
+          # chart adding a random "rollme" annotation on every render, which restarted the controller (ADR 0005).
+          chaosdSecurityMode: false
         chaosDaemon:
           runtime: containerd          # k3s uses its own containerd, not Docker
           socketPath: /run/k3s/containerd/containerd.sock
