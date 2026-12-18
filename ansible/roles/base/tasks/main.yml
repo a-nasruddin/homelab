@@ -35,6 +35,18 @@
     mode: "0644"
   notify: Restart zram
 
+# k3d runs every pod as root on the host, so they share one inotify budget. The default
+# of 128 instances ran out and Chaos Mesh crashed with "too many open files".
+- name: Raise inotify limits for k3d
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-inotify.conf
+    reload: true
+  loop:
+    - { name: fs.inotify.max_user_instances, value: "1024" }
+    - { name: fs.inotify.max_user_watches, value: "524288" }
+
 - name: Enable unattended upgrades
   ansible.builtin.copy:
     dest: /etc/apt/apt.conf.d/20auto-upgrades
