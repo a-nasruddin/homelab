@@ -4,7 +4,7 @@
 #        scripts/lab-verify.sh chaos    (only the Chaos Mesh pod-kill test)
 set -uo pipefail
 
-PASS=0; FAIL=0
+PASS=0; FAIL=0; NEW_POD=""
 LAB_SECRETS="${HOME}/.config/lab"
 INGRESS="http://127.0.0.1:8080"
 ok()   { echo "PASS  $*"; PASS=$((PASS+1)); }
@@ -41,12 +41,21 @@ check_grafana_datasources() {
   q=$(curl -s -m 15 -u "admin:${pw}" -H "Host: grafana.localhost" \
       "${INGRESS}/api/datasources/proxy/uid/prometheus/api/v1/query?query=up%7Bjob%3D~%22.*podinfo.*%22%7D")
   if grep -q '"value":\[[^]]*,"1"\]' <<<"$q"; then ok "Prometheus scrapes podinfo (up=1)"; else bad "Prometheus has no up=1 for podinfo"; fi
-  local now start; now=$(date +%s); start=$((now-900))
-  q=$(curl -s -m 15 -u "admin:${pw}" -H "Host: grafana.localhost" -G \
-      "${INGRESS}/api/datasources/proxy/uid/loki/loki/api/v1/query_range" \
-      --data-urlencode 'query={namespace="demo"}' --data-urlencode "start=${start}000000000" \
-      --data-urlencode "end=${now}000000000" --data-urlencode 'limit=5')
-  if grep -q '"values":\[\[' <<<"$q"; then ok "Loki has logs from namespace demo (last 15 min)"; else bad "Loki returned no logs for namespace demo"; fi
+  # podinfo only logs at startup, so look for the pod the chaos test just created (fresh logs
+  # must travel pod -> Alloy -> Loki -> Grafana). Retry for up to 60 s to allow for shipping lag.
+  local sel='{namespace="demo"}' what="namespace demo"
+  [ -n "${NEW_POD:-}" ] && { sel="{namespace=\"demo\",pod=\"${NEW_POD}\"}"; what="new pod ${NEW_POD}"; }
+  local now start found=""
+  for _ in $(seq 1 12); do
+    now=$(date +%s); start=$((now-900))
+    q=$(curl -s -m 15 -u "admin:${pw}" -H "Host: grafana.localhost" -G \
+        "${INGRESS}/api/datasources/proxy/uid/loki/loki/api/v1/query_range" \
+        --data-urlencode "query=${sel}" --data-urlencode "start=${start}000000000" \
+        --data-urlencode "end=${now}000000000" --data-urlencode 'limit=5')
+    if grep -q '"values":\[\[' <<<"$q"; then found=1; break; fi
+    sleep 5
+  done
+  if [ -n "$found" ]; then ok "Loki has logs from ${what} (last 15 min)"; else bad "Loki returned no logs for ${what} within 60 s"; fi
 }
 
 check_chaos() {
@@ -59,6 +68,7 @@ check_chaos() {
   after=$(kubectl -n demo get pods -l app.kubernetes.io/name=podinfo -o jsonpath='{.items[*].metadata.name}' | tr ' ' '\n' | sort)
   kubectl delete -f chaos-experiments/pod-kill-podinfo.yaml >/dev/null 2>&1
   if [ "$before" != "$after" ] && [ "$(wc -l <<<"$after")" -ge 2 ]; then
+    NEW_POD=$(comm -13 <(echo "$before") <(echo "$after") | head -n 1)   # used by the Loki check
     ok "a podinfo pod was killed and replaced ($(comm -13 <(echo "$before") <(echo "$after") | tr '\n' ' '))"
   else
     bad "pod list unchanged after pod-kill (check: kubectl -n chaos-mesh logs deploy/chaos-controller-manager)"
@@ -69,7 +79,8 @@ echo "homelab verify: $(date '+%Y-%m-%d %H:%M %Z')  context: $(kubectl config cu
 if [ "${1:-all}" = "chaos" ]; then
   check_chaos
 else
-  check_apps; check_pods; check_ingress; check_grafana_datasources; check_chaos
+  # chaos runs before the Loki check: it creates a fresh podinfo pod whose startup logs we look for
+  check_apps; check_pods; check_ingress; check_chaos; check_grafana_datasources
 fi
 echo "== Summary: ${PASS} passed, ${FAIL} failed"
 [ "$FAIL" -eq 0 ]
