@@ -15,7 +15,7 @@ spec:
     targetRevision: 7.0.0
     helm:
       valuesObject:
-        replicaCount: 3
+        replicaCount: 2
         ui:
           message: "Akhmad's homelab: break me on Sundays"
         resources:
