@@ -95,6 +95,12 @@ Everything in the cluster is declared in [`gitops/`](gitops/) and synced by Argo
 | cert-manager | cert-manager v1.22.0 | Issues the Chaos Mesh webhook certificates ([ADR 0005](docs/adr/0005-cert-manager-for-webhook-certs.md)) | (none) |
 | podinfo | podinfo 7.0.0 | Demo service with metrics and "break me" endpoints | http://podinfo.localhost:8080 |
 
+**Verified 2026-12-19** on the mini PC:
+- `make lab-verify`: `== Summary: 14 passed, 0 failed`
+- GitOps change (podinfo 2 → 3 replicas, push + refresh → 3/3 ready): 46 s
+- Self-heal (`kubectl scale --replicas=1` → ArgoCD back to 2/2): ≤ 10 s (polled every 10 s)
+- Rebuild drill (`make cluster-down` → `make lab-up` → all apps healthy → `make lab-verify` passes): 360 s
+
 ## Proof it's idempotent
 
 Second run of `make all` on the real machine (2026-12-15):
